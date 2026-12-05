@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Lost &amp; Found Intelligence System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --lost: #f43f5e;
+      --found: #10b981;
+      --claimed: #a855f7;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-badge.local {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .forms-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .forms-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      font-size: 1.06rem;
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #1f1300;
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .btn-found {
+      background: var(--found);
+      color: #042f2e;
+    }
+
+    .msg {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #6ee7b7;
+      min-height: 20px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .items-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .item-id {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-left: 6px;
+    }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .pill.Lost {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+
+    .pill.Found {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .pill.Claimed {
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .claimed-note {
+      font-size: 0.84rem;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.12);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Campus Lost &amp; Found Intelligence System</h1>
+        <p>Report Lost / Found items, detect possible matches, manage FIFO claims &amp; sync JSON</p>
+      </div>
+      <div class="header-right">
+        <button id="undoBtn" type="button" class="btn btn-sm btn-ghost">Undo Last</button>
+        <button id="resetBtn" type="button" class="btn btn-sm btn-danger">Reset All</button>
+        <div id="syncBadge" class="status-badge local">
+          <span class="dot"></span>
+          <span id="syncText">Connecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Items</div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lost</div>
+        <div id="statLost" class="stat-value" style="color: var(--lost);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Found</div>
+        <div id="statFound" class="stat-value" style="color: var(--found);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Claimed</div>
+        <div id="statClaimed" class="stat-value" style="color: var(--claimed);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Claims</div>
+        <div id="statQueue" class="stat-value" style="color: var(--warn);">0</div>
+      </div>
+    </section>
+
+    <section class="forms-grid">
+      <form id="addItemForm" class="panel">
+        <h2>Report Lost / Found Item</h2>
+        <div class="form-row">
+          <div>
+            <label for="itemStatus">Status *</label>
+            <select id="itemStatus" required>
+              <option value="Lost">Lost</option>
+              <option value="Found">Found</option>
+            </select>
+          </div>
+          <div>
+            <label for="itemName">Item Name *</label>
+            <input id="itemName" type="text" placeholder="e.g., Black Wallet, ID Card" required />
+          </div>
+          <div>
+            <label for="itemCategory">Category *</label>
+            <input id="itemCategory" type="text" placeholder="e.g., Wallet, Electronics" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="itemLocation">Location *</label>
+            <input id="itemLocation" type="text" placeholder="e.g., Library, Near Library" required />
+          </div>
+          <div>
+            <label for="itemDate">Date *</label>
+            <input id="itemDate" type="text" placeholder="e.g., 27-11-2026" required />
+          </div>
+          <div>
+            <label for="itemReporter">Reporter Name *</label>
+            <input id="itemReporter" type="text" placeholder="Student name" required />
+          </div>
+        </div>
+        <button type="submit" class="btn">+ Add Item</button>
+        <div id="itemMsg" class="msg"></div>
+      </form>
+
+      <form id="claimForm" class="panel">
+        <h2>Request Item Claim (FIFO Queue)</h2>
+        <div class="form-row">
+          <div>
+            <label for="claimItemId">Item ID *</label>
+            <input id="claimItemId" type="number" placeholder="e.g., 101" required />
+          </div>
+          <div>
+            <label for="claimRoll">Roll No / PRN *</label>
+            <input id="claimRoll" type="text" placeholder="e.g., 2210101" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="claimStudent">Your Name *</label>
+            <input id="claimStudent" type="text" placeholder="Student full name" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-warn">Add to Claim Queue</button>
+        <div id="claimMsg" class="msg"></div>
+      </form>
+    </section>
+
+    <section class="controls">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="All">All</button>
+        <button class="filter-btn" data-filter="Lost">Lost</button>
+        <button class="filter-btn" data-filter="Found">Found</button>
+        <button class="filter-btn" data-filter="Claimed">Claimed</button>
+      </div>
+      <input
+        id="searchBox"
+        style="max-width: 280px;"
+        type="text"
+        placeholder="Search by ID, item, location, student..."
+      />
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <h2>Reported Items</h2>
+        <div id="itemsContainer" class="items-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Claim Queue (FIFO)</h2>
+        <div id="queueContainer" class="queue-list"></div>
+      </div>
+    </section>
+
+    <section id="matchesSection" class="panel" style="margin-top: 18px;">
+      <h2>Intelligence Match Suggestions</h2>
+      <div id="matchesContainer" class="items-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lf_system_state_v1";
+    let activeFilter = "All";
+    let searchQuery = "";
+    let undoSnapshots = [];
+
+    function defaultState() {
+      return { nextId: 101, items: [], claimQueue: [] };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.claimQueue)) {
+            return {
+              nextId: parsed.nextId || 101,
+              items: parsed.items,
+              claimQueue: parsed.claimQueue
+            };
+          }
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadLocalState();
+
+    async function fetchServerState() {
+      const badge = document.getElementById("syncBadge");
+      const syncText = document.getElementById("syncText");
+      try {
+        const res = await fetch(`/api/state?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.items) && Array.isArray(data.claimQueue)) {
+          state = {
+            nextId: data.nextId || 101,
+            items: data.items,
+            claimQueue: data.claimQueue
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          badge.classList.remove("local");
+          syncText.textContent = "Synced with C++ Server";
+          renderUI();
+          return;
+        }
+      } catch (e) {}
+      badge.classList.add("local");
+      syncText.textContent = "Browser Storage Active";
+      renderUI();
+    }
+
+    async function saveAndSync(recordUndo = true) {
+      if (recordUndo) {
+        undoSnapshots.push(JSON.stringify(state));
+        if (undoSnapshots.length > 25) undoSnapshots.shift();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderUI();
+
+      const badge = document.getElementById("syncBadge");
+      const syncText = document.getElementById("syncText");
+      try {
+        const res = await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (res.ok) {
+          badge.classList.remove("local");
+          syncText.textContent = "Synced with C++ Server";
+          return;
+        }
+      } catch (e) {}
+
+      badge.classList.add("local");
+      syncText.textContent = "Browser Storage Active";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getMatchScore(a, b) {
+      let score = 0;
+      const nA = (a.name || "").trim().toLowerCase();
+      const nB = (b.name || "").trim().toLowerCase();
+      const lA = (a.location || "").trim().toLowerCase();
+      const lB = (b.location || "").trim().toLowerCase();
+      const cA = (a.category || "").trim().toLowerCase();
+      const cB = (b.category || "").trim().toLowerCase();
+
+      if (nA && nB) {
+        if (nA === nB) score += 50;
+        else if (nA.includes(nB) || nB.includes(nA)) score += 35;
+      }
+      if (lA && lB) {
+        if (lA === lB) score += 30;
+        else if (lA.includes(lB) || lB.includes(lA)) score += 20;
+      }
+      if (cA && cB && cA === cB) score += 20;
+      return score;
+    }
+
+    function renderMatches() {
+      const lostItems = state.items.filter((i) => i.status === "Lost");
+      const foundItems = state.items.filter((i) => i.status === "Found");
+      const matches = [];
+
+      for (const l of lostItems) {
+        for (const f of foundItems) {
+          const score = getMatchScore(l, f);
+          if (score >= 40) {
+            matches.push({ l, f, score });
+          }
+        }
+      }
+
+      const matchesContainer = document.getElementById("matchesContainer");
+      if (!matchesContainer) return;
+
+      if (matches.length === 0) {
+        matchesContainer.innerHTML = `<div class="empty">No matching Lost &amp; Found pairs detected yet.</div>`;
+        return;
+      }
+
+      matchesContainer.innerHTML = matches
+        .map(
+          (m) => `
+        <div class="item-card">
+          <div class="item-top">
+            <strong>${m.score}% Possible Match</strong>
+            <span class="pill Found">Suggested Match</span>
+          </div>
+          <div class="item-meta">
+            <span><strong>Lost #${escapeHtml(m.l.id)}:</strong> ${escapeHtml(m.l.name)} (${escapeHtml(m.l.location)})</span>
+            <span><strong>Found #${escapeHtml(m.f.id)}:</strong> ${escapeHtml(m.f.name)} (${escapeHtml(m.f.location)})</span>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function renderUI() {
+      const total = state.items.length;
+      const lost = state.items.filter((i) => i.status === "Lost").length;
+      const found = state.items.filter((i) => i.status === "Found").length;
+      const claimed = state.items.filter((i) => i.status === "Claimed").length;
+      const pending = state.claimQueue.length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statLost").textContent = lost;
+      document.getElementById("statFound").textContent = found;
+      document.getElementById("statClaimed").textContent = claimed;
+      document.getElementById("statQueue").textContent = pending;
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.items.filter((item) => {
+        const matchesStatus = activeFilter === "All" || item.status === activeFilter;
+        const matchesQuery =
+          !q ||
+          String(item.id).toLowerCase().includes(q) ||
+          (item.name || "").toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q) ||
+          (item.location || "").toLowerCase().includes(q) ||
+          (item.reporter || "").toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const itemsContainer = document.getElementById("itemsContainer");
+      if (filtered.length === 0) {
+        itemsContainer.innerHTML = `<div class="empty">No items found. Add a Lost or Found item above.</div>`;
+      } else {
+        itemsContainer.innerHTML = filtered
+          .map(
+            (item) => `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <span class="item-title">${escapeHtml(item.name)}</span>
+                <span class="item-id">#${escapeHtml(item.id)}</span>
+              </div>
+              <span class="pill ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span>
+            </div>
+            <div class="item-meta">
+              <span><strong>Category:</strong> ${escapeHtml(item.category)}</span>
+              <span><strong>Location:</strong> ${escapeHtml(item.location)}</span>
+              <span><strong>Date:</strong> ${escapeHtml(item.date)}</span>
+              <span><strong>By:</strong> ${escapeHtml(item.reporter)}</span>
+            </div>
+            ${
+              item.status === "Claimed" && item.claimedBy
+                ? `<div class="claimed-note">Claimed by: <strong>${escapeHtml(item.claimedBy)}</strong></div>`
+                : ""
+            }
+            <div class="item-actions">
+              ${
+                item.status === "Lost"
+                  ? `<button class="btn btn-sm btn-found" onclick="markFound(${item.id})">Mark as Found</button>`
+                  : ""
+              }
+              <button class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">Delete</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      const queueContainer = document.getElementById("queueContainer");
+      if (state.claimQueue.length === 0) {
+        queueContainer.innerHTML = `<div class="empty">No pending claims in queue.</div>`;
+      } else {
+        queueContainer.innerHTML = state.claimQueue
+          .map(
+            (req, idx) => `
+          <div class="queue-item">
+            <div>
+              <strong>#${idx + 1} — Item ID ${escapeHtml(req.itemId)}</strong>
+              <span>${escapeHtml(req.studentName)} (${escapeHtml(req.rollNo)})</span>
+            </div>
+            ${
+              idx === 0
+                ? `<button class="btn btn-sm" onclick="approveNextClaim()">Approve (FIFO)</button>`
+                : ""
+            }
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      renderMatches();
+    }
+
+    window.markFound = function (id) {
+      const target = state.items.find((i) => i.id === id);
+      if (target && target.status === "Lost") {
+        target.status = "Found";
+        saveAndSync(true);
+      }
+    };
+
+    window.deleteItem = function (id) {
+      state.items = state.items.filter((i) => i.id !== id);
+      state.claimQueue = state.claimQueue.filter((q) => Number(q.itemId) !== id);
+      saveAndSync(true);
+    };
+
+    window.approveNextClaim = function () {
+      if (state.claimQueue.length === 0) return;
+      const req = state.claimQueue.shift();
+      const target = state.items.find((i) => i.id === Number(req.itemId));
+      if (target && target.status !== "Claimed") {
+        target.status = "Claimed";
+        target.claimedBy = `${req.studentName} (${req.rollNo})`;
+      }
+      saveAndSync(true);
+    };
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (undoSnapshots.length === 0) return;
+      state = JSON.parse(undoSnapshots.pop());
+      saveAndSync(false);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = defaultState();
+      undoSnapshots = [];
+      saveAndSync(false);
+    });
+
+    document.getElementById("addItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const status = document.getElementById("itemStatus").value;
+      const name = document.getElementById("itemName").value.trim();
+      const category = document.getElementById("itemCategory").value.trim();
+      const location = document.getElementById("itemLocation").value.trim();
+      const date = document.getElementById("itemDate").value.trim();
+      const reporter = document.getElementById("itemReporter").value.trim();
+
+      if (!name || !category || !location || !date || !reporter) return;
+
+      const newItem = {
+        id: state.nextId++,
+        name,
+        category,
+        location,
+        date,
+        reporter,
+        status,
+        claimedBy: ""
+      };
+      state.items.unshift(newItem);
+      saveAndSync(true);
+
+      document.getElementById("itemMsg").textContent = `Added ${status} item #${newItem.id} (${name}).`;
+      e.target.reset();
+    });
+
+    document.getElementById("claimForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const itemId = Number(document.getElementById("claimItemId").value);
+      const rollNo = document.getElementById("claimRoll").value.trim();
+      const studentName = document.getElementById("claimStudent").value.trim();
+
+      const item = state.items.find((i) => i.id === itemId);
+      const msgEl = document.getElementById("claimMsg");
+
+      if (!item) {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = `Item ID #${itemId} not found.`;
+        return;
+      }
+      if (item.status === "Claimed") {
+        msgEl.style.color = "#fda4af";
+        msgEl.textContent = `Item ID #${itemId} is already Claimed.`;
+        return;
+      }
+
+      state.claimQueue.push({ itemId, studentName, rollNo });
+      saveAndSync(true);
+
+      msgEl.style.color = "#6ee7b7";
+      msgEl.textContent = `Queued claim for Item #${itemId}.`;
+      e.target.reset();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderUI();
+      });
+    });
+
+    document.getElementById("searchBox").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderUI();
+    });
+
+    fetchServerState();
+  </script>
+</body>
+</html>1

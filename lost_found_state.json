@@ -1,0 +1,48 @@
+{
+  "nextId": 105,
+  "items": [
+    {
+      "id": 104,
+      "name": "Bag",
+      "category": "Other",
+      "location": "canteen",
+      "date": "23-09-2026",
+      "reporter": "Aditya",
+      "status": "Found",
+      "claimedBy": ""
+    },
+    {
+      "id": 103,
+      "name": "water bottle",
+      "category": "Other",
+      "location": "Canteen",
+      "date": "12-03-2026",
+      "reporter": "Geeta",
+      "status": "Claimed",
+      "claimedBy": "Divya (14)"
+    },
+    {
+      "id": 102,
+      "name": "ID card",
+      "category": "Other",
+      "location": "Lab 1",
+      "date": "10-07-2026",
+      "reporter": "divya",
+      "status": "Lost",
+      "claimedBy": ""
+    },
+    {
+      "id": 101,
+      "name": "Bag",
+      "category": "Other",
+      "location": "Library",
+      "date": "09-09-2026",
+      "reporter": "Shrushti",
+      "status": "Claimed",
+      "claimedBy": "Shrushti (13)"
+    }
+  ],
+  "claimQueue": [
+
+  ]
+}
